@@ -1,0 +1,102 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cadastro | W.A-GUARD-AI</title>
+
+    <!-- CONEXÃO CSS: utiliza o CSS compartilhado do projeto -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="auth-page">
+
+    <main class="auth-container">
+        <section class="auth-card">
+
+            <div class="auth-header">
+                <div class="auth-logo">W.A</div>
+                <h1>W.A-GUARD-AI</h1>
+                <p>Crie sua conta</p>
+            </div>
+
+            <h2>Criar cadastro</h2>
+            <p class="descricao">Preencha seus dados para começar.</p>
+
+            <!-- CONEXÃO FLASK: exibe mensagens de retorno -->
+            {% with mensagens = get_flashed_messages() %}
+                {% for mensagem in mensagens %}
+                    <div class="auth-message">{{ mensagem }}</div>
+                {% endfor %}
+            {% endwith %}
+
+            <!-- CONEXÃO FLASK: envia os dados para a rota cadastro -->
+            <form class="auth-form" method="POST" action="{{ url_for('cadastro') }}">
+
+                <div>
+                    <label for="nome">Nome completo</label>
+                    <input
+                        type="text"
+                        id="nome"
+                        name="nome"
+                        placeholder="Seu nome"
+                        maxlength="100"
+                        autocomplete="name"
+                        required
+                    >
+                </div>
+
+                <div>
+                    <label for="email">E-mail</label>
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        placeholder="Seu e-mail"
+                        autocomplete="email"
+                        required
+                    >
+                </div>
+
+                <div>
+                    <label for="senha">Senha</label>
+                    <input
+                        type="password"
+                        id="senha"
+                        name="senha"
+                        placeholder="Mínimo de 8 caracteres"
+                        minlength="8"
+                        autocomplete="new-password"
+                        required
+                    >
+                </div>
+
+                <div>
+                    <label for="confirmar_senha">Confirmar senha</label>
+                    <input
+                        type="password"
+                        id="confirmar_senha"
+                        name="confirmar_senha"
+                        placeholder="Repita sua senha"
+                        minlength="8"
+                        autocomplete="new-password"
+                        required
+                    >
+                </div>
+
+                <button class="auth-button" type="submit">
+                    Criar conta
+                </button>
+
+            </form>
+
+            <p class="auth-footer">
+                Já tem uma conta?
+                <a href="{{ url_for('login') }}">Fazer login</a>
+            </p>
+
+        </section>
+    </main>
+
+</body>
+</html>

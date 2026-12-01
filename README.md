@@ -131,9 +131,17 @@ workguard-AI/
 │
 ├── src/
 │   ├── main.py
+│   ├── app.py
 │   ├── cadastro.py
 │   ├── database.py
-│   └── alarme.wav
+│   ├── alarme.wav
+│   ├── templates/
+│   │   └── index.html
+│   └── static/
+│       ├── css/
+│       │   └── style.css
+│       └── js/
+│           └── script.js
 │
 ├── models/
 ├── videos/
@@ -184,13 +192,30 @@ PowerShell:
 pip install -r requirements.txt
 ```
 
-### 6. Execute o sistema
+### 6. Execute a versão web
 
 ```bash
-python src/main.py
+python web/app.py
 ```
 
-Uma janela será aberta utilizando a câmera do computador.
+Abra `http://127.0.0.1:5000` no navegador e permita o acesso à câmera.
+
+### Atualizar o serviço existente no Render
+
+Envie as alterações para a branch do GitHub conectada ao serviço. O Render fará o deploy
+automaticamente se o deploy automático estiver habilitado; caso contrário, abra o serviço
+no painel do Render e selecione **Manual Deploy > Deploy latest commit**. Não crie outro
+serviço para atualizar o site atual.
+
+O arquivo `render.yaml` descreve uma configuração de Blueprint para um serviço novo; ele
+não altera automaticamente as configurações de um serviço existente. Para este app, o
+serviço existente precisa iniciar `web.app:app` com Gunicorn e ter `WORKGUARD_DATA_DIR`
+apontando para o caminho do disco persistente já usado pelo serviço. Preserve o disco e
+o valor atual de `SECRET_KEY` para não perder as fotos, contas e sessões existentes.
+Confira os custos do plano e do disco no painel do Render.
+
+As fotos antigas, criadas antes da separação por usuário, não têm proprietário associado
+e não aparecem nas galerias.
 
 ---
 

@@ -1,0 +1,202 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta
+        name="description"
+        content="Painel de monitoramento inteligente WorkGuard AI"
+    >
+    <title>Painel | WorkGuard AI</title>
+
+    <!-- CSS principal do projeto -->
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}"
+    >
+
+    <script
+        src="{{ url_for('static', filename='js/script.js') }}"
+        defer
+    ></script>
+
+    <script
+        src="{{ url_for('static', filename='js/galeria.js') }}"
+        defer
+    ></script>
+</head>
+
+<body>
+
+    <header class="app-header">
+
+        <div class="header-shell">
+
+            <a class="brand" href="{{ url_for('inicio') }}">
+                <span class="brand-icon">WG</span>
+                <span class="brand-copy">
+                    <strong>WORKGUARD <span>AI</span></strong>
+                    <small>MONITORAMENTO INTELIGENTE</small>
+                </span>
+            </a>
+
+            {% if session.get("usuario_id") %}
+                <nav class="usuario-bar" aria-label="Navegação principal">
+                    <span class="usuario-boas-vindas">
+                        Olá, {{ session.usuario_nome }}
+                    </span>
+
+                    <a
+                        id="botaoOcorrencias"
+                        class="botao-ocorrencias"
+                        href="#ocorrencias"
+                    >
+                        Ocorrências
+                    </a>
+
+                    <form method="POST" action="{{ url_for('logout') }}">
+                        <button class="botao-sair" type="submit">
+                            Sair
+                        </button>
+                    </form>
+                </nav>
+            {% endif %}
+
+        </div>
+
+        <div class="header-status">
+            <div id="conexao" class="offline">
+                ● Aguardando câmera
+            </div>
+        </div>
+
+    </header>
+
+    <main class="container">
+
+        <!-- ÁREA DA CÂMERA -->
+        <section class="camera-area">
+
+            <div class="section-heading">
+                <div>
+                    <span class="eyebrow">PAINEL DE MONITORAMENTO</span>
+                    <h2>Visão da câmera</h2>
+                </div>
+                <span class="section-caption">Análise inteligente em tempo real</span>
+            </div>
+
+            <div class="camera-stage">
+
+                <video
+                    id="camera"
+                    autoplay
+                    playsinline
+                    muted
+                ></video>
+
+                <canvas
+                    id="sobreposicao"
+                    aria-hidden="true"
+                ></canvas>
+
+            </div>
+
+            <canvas id="canvas"></canvas>
+
+            <div class="botoes">
+
+                <button id="botaoCamera" type="button">
+                    📷 Iniciar câmera
+                </button>
+
+                <button
+                    id="botaoParar"
+                    class="botao-parar"
+                    type="button"
+                    disabled
+                >
+                    ⏹ Parar câmera
+                </button>
+
+            </div>
+
+            <div class="informacao">
+                Processamento de imagens pela inteligência artificial
+            </div>
+
+        </section>
+
+        <!-- PAINEL DE INFORMAÇÕES -->
+        <section class="painel">
+
+            <article class="card">
+                <div class="titulo">Pessoas detectadas</div>
+                <div id="pessoas" class="valor">0</div>
+                <div class="card-caption">Na imagem atual</div>
+            </article>
+
+            <article class="card">
+                <div class="titulo">Rostos</div>
+                <div id="rostos" class="valor">—</div>
+                <div class="card-caption">Reconhecimento facial</div>
+            </article>
+
+            <article class="card">
+                <div class="titulo">Situações de risco</div>
+                <div id="riscos" class="valor">0</div>
+                <div class="card-caption">Área monitorada</div>
+            </article>
+
+            <article class="card">
+                <div class="titulo">Status</div>
+                <div id="status">Aguardando câmera...</div>
+                <div class="card-caption">Condição do monitoramento</div>
+            </article>
+
+        </section>
+
+        <!-- GALERIA DE OCORRÊNCIAS -->
+        <section
+            id="ocorrencias"
+            class="ocorrencias-area"
+            aria-labelledby="tituloOcorrencias"
+        >
+
+            <div class="ocorrencias-cabecalho">
+
+                <div>
+                    <span class="eyebrow">HISTÓRICO</span>
+                    <h2 id="tituloOcorrencias">Ocorrências registradas</h2>
+                    <p>Fotos capturadas durante situações de risco.</p>
+                </div>
+
+                <span
+                    id="contadorOcorrencias"
+                    class="ocorrencias-contador"
+                >
+                    Clique em Ocorrências para carregar
+                </span>
+
+            </div>
+
+            <!-- O JavaScript coloca as fotografias aqui -->
+            <div
+                id="galeriaOcorrencias"
+                class="galeria-ocorrencias"
+            >
+
+                <div class="galeria-vazia">
+                    Selecione “Ocorrências” no topo para ver as fotos.
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</body>
+</html>
