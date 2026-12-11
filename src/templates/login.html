@@ -56,11 +56,117 @@
 
             </form>
 
+            <p class="esqueci-senha-link">
+                <a href="{{ url_for('esqueci_senha') }}">Esqueci minha senha</a>
+            </p>
+
             <p class="cadastro-link">
                 Não tem conta?
                 <a href="{{ url_for('cadastro') }}">Criar conta</a>
             </p>
 
+        </section>
+
+        <section class="login-capabilities" aria-labelledby="tituloRecursos">
+            <div class="login-capabilities-heading">
+                <div>
+                    <span class="eyebrow">RECURSOS DA PLATAFORMA</span>
+                    <h2 id="tituloRecursos">Monitoramento inteligente</h2>
+                </div>
+                <p>Conheça as principais capacidades do WorkGuard AI.</p>
+            </div>
+
+            <div class="capability-grid">
+                <article class="capability-card">
+                    <span class="capability-number">01</span>
+                    <h3>Pessoas</h3>
+                    <p>Detecte e conte pessoas em tempo real.</p>
+                </article>
+
+                <article class="capability-card">
+                    <span class="capability-number">02</span>
+                    <h3>Rostos</h3>
+                    <p>Reconheça pessoas conhecidas e identifique indivíduos desconhecidos.</p>
+                </article>
+
+                <article class="capability-card">
+                    <span class="capability-number">03</span>
+                    <h3>Objetos</h3>
+                    <p>Detecte e rastreie objetos, materiais, equipamentos e ativos especificados.</p>
+                </article>
+
+                <article class="capability-card">
+                    <span class="capability-number">04</span>
+                    <h3>Veículos</h3>
+                    <p>Detecte, conte e rastreie veículos e apoie análises relacionadas a veículos.</p>
+                </article>
+
+                <article class="capability-card">
+                    <span class="capability-number">05</span>
+                    <h3>Movimento</h3>
+                    <p>Entenda o movimento entre áreas, linhas e zonas definidas.</p>
+                </article>
+
+                <article class="capability-card">
+                    <span class="capability-number">06</span>
+                    <h3>Eventos</h3>
+                    <p>Detecte eventos específicos e acione alertas.</p>
+                </article>
+
+                <article class="capability-card">
+                    <span class="capability-number">07</span>
+                    <h3>Comportamento</h3>
+                    <p>Identifique atividades definidas e padrões incomuns.</p>
+                </article>
+
+                <article class="capability-card">
+                    <span class="capability-number">08</span>
+                    <h3>Zonas</h3>
+                    <p>Monitore áreas restritas, sensíveis e operacionais.</p>
+                </article>
+            </div>
+        </section>
+
+        <section class="fundador-area" aria-labelledby="tituloFundador">
+            <div class="fundador-foto">
+                <img
+                    src="{{ url_for('static', filename='images/wanderley-ariel.jpg') }}"
+                    alt="Foto de Wanderley Ariel, fundador do WorkGuard AI"
+                >
+            </div>
+
+            <div class="fundador-conteudo">
+                <span class="eyebrow">QUEM CRIOU O WORKGUARD AI</span>
+                <h2 id="tituloFundador">Esse é Wanderley Ariel</h2>
+                <p class="fundador-local">24 anos <span aria-hidden="true">·</span> Carapicuíba, São Paulo</p>
+                <p class="fundador-bio">
+                    Fundador do WorkGuard AI e programador focado em JavaScript e Node.js.
+                    Desenvolve projetos de inteligência artificial e já venceu maratonas
+                    de programação.
+                </p>
+
+                <nav class="fundador-contatos" aria-label="Contatos de Wanderley Ariel">
+                    <a
+                        class="contato-link"
+                        href="https://www.linkedin.com/search/results/people/?keywords=Wanderley%20Ariel"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
+                        LinkedIn
+                    </a>
+                    <a
+                        class="contato-link"
+                        href="https://github.com/wanderley2002"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
+                        GitHub
+                    </a>
+                    <a class="contato-link contato-telefone" href="tel:+5511951681760">
+                        Telefone <span>(11) 95168-1760</span>
+                    </a>
+                </nav>
+            </div>
         </section>
     </main>
 

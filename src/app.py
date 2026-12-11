@@ -3,6 +3,9 @@ import os
 import sqlite3
 import time
 import secrets
+import smtplib
+
+from email.message import EmailMessage
 
 from datetime import datetime, timedelta
 from functools import wraps
@@ -28,6 +31,7 @@ from flask_bcrypt import Bcrypt
 
 from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
+from itsdangerous import URLSafeTimedSerializer, BadSignature, SignatureExpired
 
 from ultralytics import YOLO
 
@@ -282,6 +286,45 @@ def buscar_usuario_por_email(email):
     return usuario
 
 
+def criar_serializador_recuperacao():
+    return URLSafeTimedSerializer(
+        CHAVE_SECRETA,
+        salt="workguard-recuperacao-senha"
+    )
+
+
+def enviar_email_recuperacao(email, nome, link):
+    remetente = os.environ.get("GMAIL_USER", "").strip()
+    senha_aplicativo = os.environ.get("GMAIL_APP_PASSWORD", "").strip()
+
+    if not remetente or not senha_aplicativo:
+        raise RuntimeError(
+            "Configure GMAIL_USER e GMAIL_APP_PASSWORD no servidor."
+        )
+
+    mensagem = EmailMessage()
+    mensagem["Subject"] = "Recuperacao da senha - WorkGuard AI"
+    mensagem["From"] = remetente
+    mensagem["To"] = email
+    mensagem.set_content(
+        f"""Olá, {nome}.
+
+Recebemos uma solicitação para redefinir a sua senha no WorkGuard AI.
+
+Acesse o link abaixo dentro de 30 minutos:
+{link}
+
+Se você não solicitou esta alteração, ignore este e-mail.
+
+WorkGuard AI
+"""
+    )
+
+    with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=15) as servidor:
+        servidor.login(remetente, senha_aplicativo)
+        servidor.send_message(mensagem)
+
+
 # ==========================================
 # ROTA DE LOGIN
 # ==========================================
@@ -338,6 +381,126 @@ def login():
         flash("E-mail ou senha incorretos.")
 
     return render_template("login.html")
+
+
+# ==========================================
+# RECUPERAÇÃO DE SENHA
+# ==========================================
+
+@app.route("/esqueci-senha", methods=["GET", "POST"])
+@limiter.limit("5 per minute", methods=["POST"])
+def esqueci_senha():
+
+    if "usuario_id" in session:
+        return redirect(url_for("inicio"))
+
+    if request.method == "POST":
+        email = request.form.get("email", "").strip().lower()
+
+        if not email:
+            flash("Digite o seu e-mail.")
+            return render_template("esqueci_senha.html")
+
+        usuario = buscar_usuario_por_email(email)
+
+        if usuario:
+            serializador = criar_serializador_recuperacao()
+            token = serializador.dumps({
+                "email": email,
+                "purpose": "password_reset"
+            })
+
+            rota_reset = url_for(
+                "redefinir_senha",
+                token=token,
+                _external=True
+            )
+            base_publica = os.environ.get("APP_PUBLIC_URL", "").strip().rstrip("/")
+
+            if base_publica:
+                rota_reset = f"{base_publica}/redefinir-senha/{token}"
+
+            try:
+                enviar_email_recuperacao(
+                    email,
+                    usuario["nome"],
+                    rota_reset
+                )
+            except (smtplib.SMTPException, OSError, RuntimeError):
+                flash("Não foi possível enviar o e-mail agora. Tente novamente.")
+                return render_template("esqueci_senha.html")
+
+        flash(
+            "Se existir uma conta com este e-mail, "
+            "você receberá o link de recuperação."
+        )
+        return redirect(url_for("login"))
+
+    return render_template("esqueci_senha.html")
+
+
+@app.route("/redefinir-senha/<token>", methods=["GET", "POST"])
+@limiter.limit("10 per minute")
+def redefinir_senha(token):
+
+    if "usuario_id" in session:
+        return redirect(url_for("inicio"))
+
+    serializador = criar_serializador_recuperacao()
+
+    try:
+        dados = serializador.loads(token, max_age=30 * 60)
+    except SignatureExpired:
+        flash("Este link expirou. Solicite uma nova recuperação.")
+        return redirect(url_for("esqueci_senha"))
+    except BadSignature:
+        flash("Este link de recuperação é inválido.")
+        return redirect(url_for("esqueci_senha"))
+
+    if dados.get("purpose") != "password_reset":
+        flash("Este link de recuperação é inválido.")
+        return redirect(url_for("esqueci_senha"))
+
+    email = dados.get("email", "")
+    usuario = buscar_usuario_por_email(email)
+
+    if not usuario:
+        flash("Não foi possível localizar esta conta.")
+        return redirect(url_for("esqueci_senha"))
+
+    if request.method == "POST":
+        senha = request.form.get("senha", "")
+        confirmar_senha = request.form.get("confirmar_senha", "")
+
+        if len(senha) < 8:
+            flash("A senha precisa ter pelo menos 8 caracteres.")
+            return render_template("redefinir_senha.html", token=token)
+
+        if len(senha.encode("utf-8")) > 72:
+            flash("A senha ultrapassa o limite permitido.")
+            return render_template("redefinir_senha.html", token=token)
+
+        if senha != confirmar_senha:
+            flash("As senhas não coincidem.")
+            return render_template("redefinir_senha.html", token=token)
+
+        senha_hash = bcrypt.generate_password_hash(
+            senha
+        ).decode("utf-8")
+
+        conexao = sqlite3.connect(CAMINHO_BANCO)
+        cursor = conexao.cursor()
+        cursor.execute(
+            "UPDATE usuarios SET senha = ? WHERE id = ?",
+            (senha_hash, usuario["id"])
+        )
+        conexao.commit()
+        conexao.close()
+
+        flash("Senha redefinida com sucesso! Faça seu login.")
+        return redirect(url_for("login"))
+
+    return render_template("redefinir_senha.html", token=token)
 
 
 # ==========================================
@@ -598,6 +761,20 @@ def servir_foto(nome_foto):
     return send_from_directory(
         PASTA_SALVOS,
         nome_seguro
+    )
+
+
+# ==========================================
+# SOM DO ALARME
+# ==========================================
+
+@app.route("/alarme.wav") #@app.route, informa ao flask que a aquele endereço sera acessivel, o alarme.wav é o endereço que eu acesso para buscar o audio
+@login_obrigatorio # esse é o decorador, ele exige que usuario esteja logado para acessar a rota
+def servir_alarme(): # def  servir_alarme, é o nome que eu escolhi para elarme.  () indica que ela nao recebe parametros, e o : indica que o bloco de codigo vai comecar
+    return send_from_directory( # o return devolve o resultado para quem chamou a função, o send_from_directory é uma função do flask que envia um arquivo de um diretório especifico para o navegador, nesse caso ele vai enviar o arquivo alarme.wav que esta na pasta PASTA_SRC
+        PASTA_SRC, #variável que informa em qual pasta está o arquivo.
+        "alarme.wav", #nome do arquivo de áudio.
+        mimetype="audio/wav" #: informa que o arquivo é um áudio no formato WAV
     )
 
 

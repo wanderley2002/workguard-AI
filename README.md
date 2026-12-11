@@ -200,22 +200,21 @@ python web/app.py
 
 Abra `http://127.0.0.1:5000` no navegador e permita o acesso à câmera.
 
-### Atualizar o serviço existente no Render
+### Publicar uma demonstração gratuita no Render
 
-Envie as alterações para a branch do GitHub conectada ao serviço. O Render fará o deploy
-automaticamente se o deploy automático estiver habilitado; caso contrário, abra o serviço
-no painel do Render e selecione **Manual Deploy > Deploy latest commit**. Não crie outro
-serviço para atualizar o site atual.
+O `render.yaml` configura um Web Service gratuito. No painel do Render, crie um Blueprint
+conectado ao repositório e à branch `main`, revise a configuração e confirme a criação.
+O serviço inicia `web.app:app` com Gunicorn e usa HTTPS.
 
-O arquivo `render.yaml` descreve uma configuração de Blueprint para um serviço novo; ele
-não altera automaticamente as configurações de um serviço existente. Para este app, o
-serviço existente precisa iniciar `web.app:app` com Gunicorn e ter `WORKGUARD_DATA_DIR`
-apontando para o caminho do disco persistente já usado pelo serviço. Preserve o disco e
-o valor atual de `SECRET_KEY` para não perder as fotos, contas e sessões existentes.
-Confira os custos do plano e do disco no painel do Render.
+O plano gratuito é apenas para demonstração: o serviço suspende após 15 minutos sem
+tráfego e pode levar cerca de um minuto para voltar. O sistema de arquivos é temporário;
+o banco SQLite e as fotos podem ser apagados quando o serviço suspender, reiniciar ou
+receber um novo deploy. O limite de memória é 512 MB, então o modelo YOLO pode exceder
+o limite e fazer o serviço reiniciar. Faça backup de qualquer dado importante.
 
-As fotos antigas, criadas antes da separação por usuário, não têm proprietário associado
-e não aparecem nas galerias.
+Para manter banco e fotos entre deploys, será necessário migrar para uma configuração
+paga com armazenamento persistente. As fotos antigas, criadas antes da separação por
+usuário, não têm proprietário associado e não aparecem nas galerias.
 
 ---
 
